@@ -16,7 +16,8 @@ export default function CustomCursor() {
     if (!enabled) return;
     const el = ref.current!;
     let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, raf = 0;
-    const move = (e: PointerEvent) => { tx = e.clientX; ty = e.clientY; };
+    let running = false;
+    const move = (e: PointerEvent) => { tx = e.clientX; ty = e.clientY; if (!running) { running = true; tick(); } };
     const over = (e: PointerEvent) => {
       const t = e.target as Element | null;
       el.classList.toggle("big", !!t?.closest("a,button,.proj,.chip"));
@@ -24,11 +25,11 @@ export default function CustomCursor() {
     const tick = () => {
       x += (tx - x) * 0.18; y += (ty - y) * 0.18;
       el.style.transform = `translate(${x}px, ${y}px)`;
+      if (Math.abs(tx - x) < 0.1 && Math.abs(ty - y) < 0.1) { running = false; return; }
       raf = requestAnimationFrame(tick);
     };
     addEventListener("pointermove", move);
     document.addEventListener("pointerover", over);
-    tick();
     return () => { cancelAnimationFrame(raf); removeEventListener("pointermove", move); document.removeEventListener("pointerover", over); };
   }, [enabled]);
 

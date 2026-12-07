@@ -12,14 +12,14 @@ export default function InfinityCanvas() {
 
   useEffect(() => {
     const cv = ref.current!;
-    const ctx = cv.getContext("2d")!;
+    const ctx = cv.getContext("2d", { alpha: false })!;
     const host = cv.parentElement!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let W = 0, H = 0, cx = 0, cy = 0, A = 0, mx = -9999, my = -9999, raf = 0, visible = true, time = 0;
-    const N = innerWidth < 700 ? 520 : 1300;
+    const N = innerWidth < 700 ? 320 : 700;
 
     const size = () => {
-      const dpr = Math.min(2, devicePixelRatio || 1);
+      const dpr = Math.min(1.25, devicePixelRatio || 1);
       const r = cv.getBoundingClientRect();
       W = r.width; H = r.height;
       cv.width = W * dpr; cv.height = H * dpr;
@@ -62,12 +62,22 @@ export default function InfinityCanvas() {
         const r = Math.round(91 + 164 * k), g = Math.round(124 + 30 * k), b = Math.round(255 - 163 * k);
         const sp = Math.min(1, Math.hypot(p.vx, p.vy) / 6);
         ctx.fillStyle = `rgba(${r},${g},${b},${0.55 + sp * 0.45})`;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.s + sp * 1.2, 0, 6.283); ctx.fill();
+        const r2 = (p.s + sp * 1.2) * 1.6;
+        ctx.fillRect(p.x - r2 / 2, p.y - r2 / 2, r2, r2);
       }
     };
-    const loop = () => { if (!visible) return; draw(); raf = requestAnimationFrame(loop); };
+    let last = 0;
+    const loop = (t = 0) => {
+      if (!visible || document.hidden) return;
+      raf = requestAnimationFrame(loop);
+      if (t - last < 15) return; // cap at ~60fps on 120Hz screens
+      last = t;
+      draw();
+    };
+    const onVis = () => { cancelAnimationFrame(raf); if (!document.hidden && visible && !reduced) loop(); };
+    document.addEventListener("visibilitychange", onVis);
 
-    for (let i = 0; i < 40; i++) draw(); // pre-warm so the first frame already shows the loop
+    for (let i = 0; i < 25; i++) draw(); // pre-warm so the first frame already shows the loop
 
     const onMove = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
     const onLeave = () => { mx = my = -9999; };
@@ -83,6 +93,7 @@ export default function InfinityCanvas() {
 
     return () => {
       cancelAnimationFrame(raf); io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerleave", onLeave);
       removeEventListener("resize", size);

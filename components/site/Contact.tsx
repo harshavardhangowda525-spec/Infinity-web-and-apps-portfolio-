@@ -5,7 +5,7 @@ import Reveal from "../motion/Reveal";
 import { MagneticButton } from "../motion/Magnetic";
 
 type Errors = Partial<Record<"name" | "email" | "message", string>>;
-type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string };
+type State = { kind: "idle" } | { kind: "sent" };
 
 export default function Contact() {
   const [types, setTypes] = useState<string[]>([projectTypes[0]]);
@@ -14,7 +14,7 @@ export default function Contact() {
 
   const toggle = (t: string) => setTypes((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
@@ -31,16 +31,26 @@ export default function Contact() {
     setErrors(next);
     if (Object.keys(next).length) return;
 
-    setState({ kind: "sending" });
-    try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Something went wrong.");
-      setState({ kind: "sent" });
-      form.reset();
-      setTypes([projectTypes[0]]);
-    } catch (err) {
-      setState({ kind: "error", message: `${(err as Error).message} You can also email us at ${studio.email}.` });
-    }
+    const text = [
+      `Hi ${studio.name}, I'd like to start a project.`,
+      ``,
+      `Name: ${body.name}`,
+      `Email: ${body.email}`,
+      `Looking for: ${body.types.length ? body.types.join(", ") : "Not sure yet"}`,
+      ``,
+      body.message,
+    ].join("\n");
+    const url = `https://wa.me/${studio.whatsapp}?text=${encodeURIComponent(text)}`;
+
+    // Keep a copy in the server log as a backup; doesn't block opening WhatsApp.
+    fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(() => {});
+
+    // Open WhatsApp straight from the click so browsers don't block it.
+    const win = window.open(url, "_blank", "noopener");
+    if (!win) window.location.href = url;
+    setState({ kind: "sent" });
+    form.reset();
+    setTypes([projectTypes[0]]);
   }
 
   return (
@@ -50,7 +60,7 @@ export default function Contact() {
           <div>
             <span className="mono">Start a project</span>
             <h2>Let’s build something that <span className="grad">keeps going.</span></h2>
-            <p>Tell us what you have in mind. We reply within one working day with next steps and a rough timeline.</p>
+            <p>Tell us what you have in mind. Your message opens in WhatsApp, ready to send, and we reply within one working day.</p>
             <p className="mono" style={{ marginTop: 28, textTransform: "none" }}>{studio.email}</p>
           </div>
           <form onSubmit={onSubmit} noValidate>
@@ -77,12 +87,11 @@ export default function Contact() {
               <textarea id="f-msg" name="message" rows={3} placeholder="A booking app for our 4 clinics…" aria-invalid={!!errors.message} aria-describedby={errors.message ? "e-msg" : undefined} />
               {errors.message && <span className="err" id="e-msg">{errors.message}</span>}
             </div>
-            <MagneticButton className="btn btn-primary" type="submit" style={{ justifySelf: "start" }} disabled={state.kind === "sending"}>
-              {state.kind === "sending" ? "Sending…" : <>Send enquiry <span className="arr">→</span></>}
+            <MagneticButton className="btn btn-primary" type="submit" style={{ justifySelf: "start" }}>
+              Send enquiry on WhatsApp <span className="arr">→</span>
             </MagneticButton>
             <div aria-live="polite">
-              {state.kind === "sent" && <div className="notice ok">Thanks, your enquiry is in. We’ll reply within one working day.</div>}
-              {state.kind === "error" && <div className="notice bad">{state.message}</div>}
+              {state.kind === "sent" && <div className="notice ok">WhatsApp is opening with your message ready. Tap send there and we’ll reply within one working day.</div>}
             </div>
           </form>
         </Reveal>
