@@ -1,6 +1,5 @@
 "use client";
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { heroWords, stats, studio } from "@/lib/content";
 import InfinityCanvas from "./InfinityCanvas";
 import RotatingWord from "./RotatingWord";
@@ -31,7 +30,7 @@ export default function Hero() {
             <li><a href="#services">Services</a></li>
             <li><a href="#work">Work</a></li>
             <li><a href="#process">Process</a></li>
-            <li><Link href="/dashboard">Client login</Link></li>
+            <li><a href="#contact">Contact</a></li>
           </ul>
           <MagneticLink className="btn btn-primary" href="#contact">Start a project <span className="arr">→</span></MagneticLink>
         </div>

@@ -7,7 +7,7 @@ export const studio = {
   name: "Infinity Web & Apps",
   shortName: "Infinity",
   tagline: "A design and engineering studio for websites, mobile apps and dashboards.",
-  email: "hello@infinitywebapps.example", // PLACEHOLDER
+  email: "infinitywebnapps@gmail.com",
   bookingNote: "2 build slots open for Q1 2027", // PLACEHOLDER
   /** WhatsApp number that receives enquiries: country code + number, digits only (e.g. 91 for India). */
   whatsapp: "916360471652",

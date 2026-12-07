@@ -9,8 +9,8 @@ Built with Next.js 15 (App Router), React 19, TypeScript and Framer Motion.
 | Route | What it is |
 | --- | --- |
 | `/` | Studio website: animated infinity-loop hero, services, selected work, process, testimonial, contact form |
-| `/dashboard` | Client dashboard: KPIs, traffic chart, project progress, milestones, live activity, invoices |
-| `/api/contact` | Receives contact form enquiries (POST) |
+| `/portal` | Client portal page: explains access and links to WhatsApp / email to request it |
+| `/api/contact` | Backup log of enquiries (the form itself opens WhatsApp) |
 
 ## Getting started
 
@@ -26,7 +26,7 @@ Other scripts: `npm run build`, `npm start`, `npm run typecheck`.
 ## Editing content
 
 - Website copy, stats, services, projects and the testimonial: `lib/content.ts`
-- Dashboard sample data: `lib/dashboard-data.ts`
+- WhatsApp number and email: `studio` in `lib/content.ts`
 - Service photos: `public/images/services/` (free photos from Unsplash)
 - Colours, fonts and layout: `app/globals.css` (tokens at the top)
 
@@ -34,8 +34,8 @@ Items marked `PLACEHOLDER` in `lib/content.ts` should be replaced with real stud
 
 ## Still to wire up
 
-- **Contact form:** `app/api/contact/route.ts` validates enquiries and writes them to the server log. Connect an email service (e.g. Resend) or a database (e.g. Supabase) to receive them.
-- **Client dashboard:** shows sample data and has no login yet. Add authentication and load each client's real data.
+- **Contact form:** opens WhatsApp with the enquiry pre-filled; a copy is written to the server log by `app/api/contact/route.ts`.
+- **Client portal:** `/portal` explains access. A real login and per-client data are not built yet.
 
 ## Motion and accessibility
 
